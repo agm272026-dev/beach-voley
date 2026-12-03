@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Turnos Beach Voley</title>
   <style>
     * {
@@ -9,60 +10,115 @@
       padding: 0;
       box-sizing: border-box;
     }
+
     body, html {
       width: 100%;
-      height: 100%;
+      min-height: 100%;
       background-color: #000000;
-      overflow: hidden;
-      font-family: sans-serif;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
     }
+
+    /* Escritorio / Pantallas anchas */
     .container {
       display: flex;
-      width: 100vw;
+      flex-direction: row;
+      width: 100%;
       height: 100vh;
     }
-    /* Columna de Flyers (1 parte) */
+
     .col-flyers {
       flex: 1;
       height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: #000;
+      background-color: #000000;
+      padding: 12px;
     }
+
     .col-flyers img {
       max-width: 100%;
-      max-height: 100vh;
+      max-height: 100%;
       object-fit: contain;
+      border-radius: 8px;
     }
-    /* Columna de Calendario (1.8 partes) */
+
     .col-calendar {
       flex: 1.8;
       height: 100vh;
       overflow: hidden;
-      background-color: #000;
+      background-color: #000000;
+      position: relative;
     }
+
     .dark-calendar {
       filter: invert(0.9) hue-rotate(-290deg) brightness(1.7) contrast(1.4);
       background-color: #000000;
       width: 100%;
-      height: 110vh;
+      height: calc(100% + 50px);
       border: none;
       margin-top: -50px;
+    }
+
+    /* Smartphones / Pantallas chicas */
+    @media (max-width: 768px) {
+      body, html {
+        overflow-y: auto;
+      }
+
+      .container {
+        flex-direction: column;
+        height: auto;
+        min-height: 100dvh;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+
+      .col-flyers {
+        flex: none;
+        width: 100%;
+        height: 36dvh;
+        min-height: 210px;
+        max-height: 320px;
+        padding: 10px 12px 6px;
+      }
+
+      .col-flyers img {
+        width: auto;
+        height: 100%;
+        max-width: 100%;
+        object-fit: contain;
+      }
+
+      .col-calendar {
+        flex: none;
+        width: 100%;
+        height: 64dvh;
+        min-height: 420px;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .dark-calendar {
+        width: 100%;
+        height: 100%;
+        margin-top: 0;
+      }
     }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- Columna Izquierda: Flyers -->
+    <!-- Columna Superior / Izquierda: Flyers -->
     <div class="col-flyers">
       <img id="flyer-img" src="" alt="Cargando flyers..." />
     </div>
 
-    <!-- Columna Derecha: Google Calendar -->
+    <!-- Columna Inferior / Derecha: Google Calendar -->
     <div class="col-calendar">
-      <iframe id="cal-frame" class="dark-calendar" frameborder="0" scrolling="no"></iframe>
+      <iframe id="cal-frame" class="dark-calendar" loading="lazy"></iframe>
     </div>
   </div>
 
@@ -86,20 +142,23 @@
     const imgElement = document.getElementById('flyer-img');
     const calFrame = document.getElementById('cal-frame');
 
+    function esPantallaMovil() {
+      return window.matchMedia("(max-width: 768px)").matches;
+    }
+
     // 1. Obtener lista de imágenes desde la API de GitHub
     async function cargarListaFlyers() {
       try {
         const response = await fetch(apiUrl);
         if (!response.ok) throw new Error("Error en la respuesta de GitHub: " + response.status);
-        
+
         const data = await response.json();
-        
-        // Filtrar solo archivos con formato de imagen
+
         const extensionesValidas = ['.png', '.jpg', '.jpeg', '.webp'];
         listaFlyers = data
           .filter(file => file.type === "file" && extensionesValidas.some(ext => file.name.toLowerCase().endsWith(ext)))
           .map(file => `flyers/${file.name}`);
-        
+
         console.log("Flyers detectados automáticamente:", listaFlyers);
       } catch (error) {
         console.error("No se pudo cargar la lista automática de flyers:", error);
@@ -117,10 +176,11 @@
       }
     }
 
-    // 3. Refrescar Iframe del Calendario
+    // 3. Refrescar Iframe del Calendario (con vista adaptable a móvil)
     function actualizarCalendario() {
       const timestamp = new Date().getTime();
-      calFrame.src = baseUrlCal + "&nocache=" + timestamp;
+      const vistaMovil = esPantallaMovil() ? "&mode=AGENDA&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0" : "";
+      calFrame.src = `${baseUrlCal}${vistaMovil}&nocache=${timestamp}`;
     }
 
     // Bucle principal (se ejecuta cada 10 segundos)
@@ -136,6 +196,11 @@
       actualizarFlyer();
       ciclo++;
     }
+
+    // Reajustar vista si se gira el teléfono o cambia el ancho
+    window.addEventListener("resize", () => {
+      actualizarCalendario();
+    });
 
     // Iniciar
     mainLoop();
