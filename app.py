@@ -38,7 +38,7 @@ ruta_flyers = "flyers"
 if not os.path.exists(ruta_flyers):
     os.makedirs(ruta_flyers)
 
-google_cal_url = "https://calendar.google.com/calendar/embed?src=subsecretariadedeportescdia%40gmail.com&ctz=America%2FArgentina%2FCordoba&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0&showTz=0"
+google_cal_url = "https://calendar.google.com/calendar/embed?src=turnosbeach%40gmail.com&ctz=America%2FArgentina%2FCordoba"
 
 def render_calendar():
     """Genera el iframe del calendario con timestamp para evitar caché."""
